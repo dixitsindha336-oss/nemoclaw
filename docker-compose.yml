@@ -1,0 +1,109 @@
+services:
+  # Nemoclaw CEO (Orchestrator)
+  nemoclaw-ceo:
+    image: nvidia/nemoclaw-ceo:latest
+    container_name: nemoclaw-ceo
+    restart: unless-stopped
+    ports:
+      - "3000:3000" # CEO Dashboard
+    volumes:
+      - /workdir:/app/workspace
+      - ./config/ceo:/app/config
+    environment:
+      - NEMOCLAW_ROLE=CEO
+      - NVIDIA_OPEN_SHELL_ENABLED=true
+    networks:
+      - nemoclaw-net
+
+  # Nemoclaw Workers (7 containers, each with Antigravity + Cursor)
+  worker-1: &worker_base
+    build:
+      context: .
+      dockerfile: worker.Dockerfile
+    container_name: nemoclaw-worker-1
+    restart: unless-stopped
+    volumes:
+      - /workdir:/app/workspace
+      - ./sessions/worker-1:/app/user_data # Persist Gmail Session 1
+    environment:
+      - NEMOCLAW_ROLE=EMPLOYEE
+      - WORKER_ID=1
+      - GMAIL_ID=user1@gmail.com
+    depends_on:
+      - nemoclaw-ceo
+    networks:
+      - nemoclaw-net
+
+  worker-2:
+    <<: *worker_base
+    container_name: nemoclaw-worker-2
+    volumes:
+      - /workdir:/app/workspace
+      - ./sessions/worker-2:/app/user_data
+    environment:
+      - NEMOCLAW_ROLE=EMPLOYEE
+      - WORKER_ID=2
+      - GMAIL_ID=user2@gmail.com
+
+  worker-3:
+    <<: *worker_base
+    container_name: nemoclaw-worker-3
+    volumes:
+      - /workdir:/app/workspace
+      - ./sessions/worker-3:/app/user_data
+    environment:
+      - NEMOCLAW_ROLE=EMPLOYEE
+      - WORKER_ID=3
+      - GMAIL_ID=user3@gmail.com
+
+  worker-4:
+    <<: *worker_base
+    container_name: nemoclaw-worker-4
+    volumes:
+      - /workdir:/app/workspace
+      - ./sessions/worker-4:/app/user_data
+    environment:
+      - NEMOCLAW_ROLE=EMPLOYEE
+      - WORKER_ID=4
+      - GMAIL_ID=user4@gmail.com
+
+  worker-5:
+    <<: *worker_base
+    container_name: nemoclaw-worker-5
+    volumes:
+      - /workdir:/app/workspace
+      - ./sessions/worker-5:/app/user_data
+    environment:
+      - NEMOCLAW_ROLE=EMPLOYEE
+      - WORKER_ID=5
+      - GMAIL_ID=user5@gmail.com
+
+  worker-6:
+    <<: *worker_base
+    container_name: nemoclaw-worker-6
+    volumes:
+      - /workdir:/app/workspace
+      - ./sessions/worker-6:/app/user_data
+    environment:
+      - NEMOCLAW_ROLE=EMPLOYEE
+      - WORKER_ID=6
+      - GMAIL_ID=user6@gmail.com
+
+  worker-7:
+    <<: *worker_base
+    container_name: nemoclaw-worker-7
+    volumes:
+      - /workdir:/app/workspace
+      - ./sessions/worker-7:/app/user_data
+    environment:
+      - NEMOCLAW_ROLE=EMPLOYEE
+      - WORKER_ID=7
+      - GMAIL_ID=user7@gmail.com
+
+networks:
+  nemoclaw-net:
+    driver: bridge
+
+volumes:
+  workdir:
+    driver: local
